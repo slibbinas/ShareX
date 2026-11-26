@@ -33,6 +33,7 @@ using Avalonia.Markup.Xaml;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using ShareX.AvaloniaUI.Input;
 using ShareX.AvaloniaUI.Theming;
@@ -93,6 +94,9 @@ public partial class RegionCaptureWindow : Window
     private RegionInteraction _interaction;
     private SelectionResizeNodeKind? _resizeNode;
     private Point _pressPoint;
+    // Hold-to-select: the keys that were down when the window opened, while the selection follows the cursor.
+    private int[]? _holdKeys;
+    private DispatcherTimer? _holdTimer;
     private Point _lastPointerPoint;
     private Point _lastCreationPoint;
     private CaptureRegion _interactionStartRegion;
@@ -190,6 +194,7 @@ public partial class RegionCaptureWindow : Window
 
         try
         {
+            StopHoldSelection();
             _magnifierBitmap?.Dispose();
             _magnifierBitmap = null;
             _captureToolbar.LayoutUpdated -= OnCaptureToolbarLayoutUpdated;
@@ -595,6 +600,7 @@ public partial class RegionCaptureWindow : Window
                 cursorPosition.Y - _request.ScreenBounds.Y));
             UpdateToolbarPosition(new PixelPoint(cursorPosition.X, cursorPosition.Y));
             UpdateHud(_lastPointerPoint);
+            StartHoldSelection();
 
             _ = LoadWindowRegionsAsync();
 
@@ -890,7 +896,8 @@ public partial class RegionCaptureWindow : Window
                 AddFreehandPoint(point, e.KeyModifiers.HasFlag(KeyModifiers.Shift));
                 break;
             case RegionInteraction.Creating:
-                UpdateSelectionDuringCreation(point, e.KeyModifiers);
+                // The hotkey's own Ctrl must not turn a held selection into a move.
+                UpdateSelectionDuringCreation(point, _holdKeys != null ? e.KeyModifiers & ~KeyModifiers.Control : e.KeyModifiers);
                 break;
             case RegionInteraction.Moving:
                 MoveSelection(point.X - _pressPoint.X, point.Y - _pressPoint.Y, _interactionStartRegion);
@@ -935,12 +942,21 @@ public partial class RegionCaptureWindow : Window
             return;
         }
 
-        if (updateKind != PointerUpdateKind.LeftButtonReleased)
+        if (updateKind != PointerUpdateKind.LeftButtonReleased || _holdKeys != null)
         {
             return;
         }
 
         e.Pointer.Capture(null);
+        FinishRegionInteraction();
+        e.Handled = true;
+    }
+
+    /// <summary>
+    /// Ends a press, drag or hold: settles the selection and, in quick capture, completes it.
+    /// </summary>
+    private void FinishRegionInteraction()
+    {
         SetInteraction(RegionInteraction.None);
         _resizeNode = null;
         _regionInputSurface.Cursor = CursorAssetLoader.GetCrosshairCursor(_cursorScaling);
@@ -974,9 +990,103 @@ public partial class RegionCaptureWindow : Window
             UpdateHover(_lastPointerPoint);
             UpdateHud(_lastPointerPoint);
         }
-
-        e.Handled = true;
     }
+
+    /// <summary>
+    /// With <see cref="RegionCaptureOptions.HoldHotkeyToSelect"/>, a capture whose hotkey is still held when the
+    /// window opens starts a selection at the cursor. The selection follows the cursor while any of those keys stays
+    /// down and finishes, like a mouse release, once they are all up. A hotkey tapped and released before the window
+    /// opens leaves the usual click-and-drag selection.
+    /// </summary>
+    private void StartHoldSelection()
+    {
+        if (_request == null || !_request.RegionCaptureOptions.HoldHotkeyToSelect || !_regionToolActive ||
+            _regionShape == RegionShape.Freehand || _interaction != RegionInteraction.None)
+        {
+            return;
+        }
+
+        int[] heldKeys = GetHeldKeys();
+        if (heldKeys.Length == 0)
+        {
+            return;
+        }
+
+        _holdKeys = heldKeys;
+        Point point = _lastPointerPoint;
+        AddSelectionToRegions();
+        _pressPoint = point;
+        _lastCreationPoint = point;
+        _isMovingSelectionDuringCreation = false;
+        _wasControlHeldDuringCreation = false;
+        SetSelection(new CaptureRegion(_regionShape, default), null);
+        _interactionStartRegion = _regionOverlay.Selection;
+        SetInteraction(RegionInteraction.Creating);
+        SetRegionResizeNodesVisible(false);
+
+        _holdTimer = new DispatcherTimer(TimeSpan.FromMilliseconds(15), DispatcherPriority.Input, OnHoldTimerTick);
+        _holdTimer.Start();
+    }
+
+    private void OnHoldTimerTick(object? sender, EventArgs e)
+    {
+        if (_closing || _request == null || _holdKeys == null)
+        {
+            StopHoldSelection();
+            return;
+        }
+
+        DrawingPoint cursorPosition = CaptureHelpers.GetCursorPosition();
+        Point point = ClampPoint(new Point(
+            cursorPosition.X - _request.ScreenBounds.X,
+            cursorPosition.Y - _request.ScreenBounds.Y));
+        _lastPointerPoint = point;
+
+        if (_interaction == RegionInteraction.Creating)
+        {
+            UpdateSelectionDuringCreation(point, KeyModifiers.None);
+            UpdateHud(point);
+        }
+
+        if (_holdKeys.Any(IsKeyDown))
+        {
+            return;
+        }
+
+        StopHoldSelection();
+        if (_interaction == RegionInteraction.Creating)
+        {
+            FinishRegionInteraction();
+        }
+    }
+
+    private void StopHoldSelection()
+    {
+        _holdTimer?.Stop();
+        _holdTimer = null;
+        _holdKeys = null;
+    }
+
+    /// <summary>
+    /// The keyboard keys down right now (mouse buttons and toggle-only keys excluded).
+    /// </summary>
+    private static int[] GetHeldKeys()
+    {
+        List<int> keys = [];
+        for (int virtualKey = 0x08; virtualKey <= 0xFE; virtualKey++)
+        {
+            if (virtualKey is 0x14 or 0x90 or 0x91 || !IsKeyDown(virtualKey))
+            {
+                continue;
+            }
+
+            keys.Add(virtualKey);
+        }
+
+        return [.. keys];
+    }
+
+    private static bool IsKeyDown(int virtualKey) => (NativeMethods.GetAsyncKeyState(virtualKey) & 0x8000) != 0;
 
     private bool TryCancelRegionCreation(PointerEventArgs e, Point point)
     {

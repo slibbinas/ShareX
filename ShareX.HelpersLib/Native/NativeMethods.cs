@@ -151,6 +151,9 @@ namespace ShareX.HelpersLib
         public static extern short GetKeyState(int keyCode);
 
         [DllImport("user32.dll")]
+        public static extern short GetAsyncKeyState(int vKey);
+
+        [DllImport("user32.dll")]
         [return: MarshalAs(UnmanagedType.Bool)]
         public static extern bool ClipCursor(in RECT rectangle);
 

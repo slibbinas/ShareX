@@ -3018,6 +3018,9 @@ Do you want to abort the active screen recording?</value>
   <data name="TaskSettingsWindow_QuickCapture" xml:space="preserve">
     <value>Quick capture</value>
   </data>
+  <data name="TaskSettingsWindow_HoldHotkeyToSelect" xml:space="preserve">
+    <value>Hold the hotkey to select a region from the cursor, release it to finish</value>
+  </data>
   <data name="TaskSettingsWindow_QuickCrop" xml:space="preserve">
     <value>Quick crop</value>
   </data>
