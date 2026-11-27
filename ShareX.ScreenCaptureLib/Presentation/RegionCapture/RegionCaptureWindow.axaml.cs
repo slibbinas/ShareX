@@ -97,6 +97,10 @@ public partial class RegionCaptureWindow : Window
     // Hold-to-select: the keys that were down when the window opened, while the selection follows the cursor.
     private int[]? _holdKeys;
     private DispatcherTimer? _holdTimer;
+    // Why the window closed without a capture, written to the log when it closes.
+    private string? _cancelReason;
+    // False for the hidden warm-up window, which closes without ever being shown and is not logged.
+    private bool _opened;
     private Point _lastPointerPoint;
     private Point _lastCreationPoint;
     private CaptureRegion _interactionStartRegion;
@@ -227,6 +231,15 @@ public partial class RegionCaptureWindow : Window
         {
             if (closeException != null)
             {
+                DebugHelper.WriteLine("Region capture closed with an error.");
+            }
+            else if (_pendingResult == null && _opened)
+            {
+                DebugHelper.WriteLine("Region capture closed without a capture: " + (_cancelReason ?? "window closed from outside"));
+            }
+
+            if (closeException != null)
+            {
                 _completionSource.TrySetException(closeException);
             }
             else
@@ -354,7 +367,7 @@ public partial class RegionCaptureWindow : Window
             return;
         }
 
-        CancelCapture();
+        CancelCapture("Escape key");
     }
 
     private void ResolveControls()
@@ -567,11 +580,13 @@ public partial class RegionCaptureWindow : Window
 
     private async void OnOpened(object? sender, EventArgs e)
     {
+        _opened = true;
+
         try
         {
             if (_request == null || _viewModel == null)
             {
-                CancelCapture();
+                CancelCapture("window opened without a capture request");
                 return;
             }
 
@@ -618,7 +633,7 @@ public partial class RegionCaptureWindow : Window
         catch (Exception ex)
         {
             _startupException = ex;
-            CancelCapture();
+            CancelCapture("error while opening: " + ex.Message);
         }
     }
 
@@ -1009,9 +1024,11 @@ public partial class RegionCaptureWindow : Window
         int[] heldKeys = GetHeldKeys();
         if (heldKeys.Length == 0)
         {
+            DebugHelper.WriteLine("Region capture hold: hotkey released before the window opened, waiting for click and drag.");
             return;
         }
 
+        DebugHelper.WriteLine("Region capture hold: selection started.");
         _holdKeys = heldKeys;
         Point point = _lastPointerPoint;
         AddSelectionToRegions();
@@ -1057,6 +1074,11 @@ public partial class RegionCaptureWindow : Window
         if (_interaction == RegionInteraction.Creating)
         {
             FinishRegionInteraction();
+        }
+
+        if (!_closing)
+        {
+            DebugHelper.WriteLine("Region capture hold: hotkey released without a capture, the window stays open.");
         }
     }
 
@@ -1746,7 +1768,7 @@ public partial class RegionCaptureWindow : Window
         {
             if (!_editorWorkspace.DeleteWorkspaceAnnotationAt(workspacePoint))
             {
-                CancelCapture();
+                CancelCapture("mouse action " + action + " in the annotation tool, no shape under the cursor");
             }
         }
         else if (action == RegionCaptureAction.RemoveShape)
@@ -2283,12 +2305,12 @@ public partial class RegionCaptureWindow : Window
             case RegionCaptureAction.None:
                 break;
             case RegionCaptureAction.CancelCapture:
-                CancelCapture();
+                CancelCapture("mouse action " + action);
                 break;
             case RegionCaptureAction.RemoveShapeCancelCapture:
                 if (!TryRemoveRegionAt(_lastPointerPoint))
                 {
-                    CancelCapture();
+                    CancelCapture("mouse action " + action + ", no region under the cursor");
                 }
                 break;
             case RegionCaptureAction.RemoveShape:
@@ -2447,7 +2469,7 @@ public partial class RegionCaptureWindow : Window
         SKBitmap? output = _editorWorkspace.GetSnapshot(new Rect(bounds.X, bounds.Y, bounds.Width, bounds.Height));
         if (output == null)
         {
-            CancelCapture();
+            CancelCapture("the selected area could not be copied from the screenshot");
             return;
         }
 
@@ -2543,13 +2565,14 @@ public partial class RegionCaptureWindow : Window
         return _windows.FirstOrDefault(window => window.IsWindow && window.Rectangle.Contains(point))?.GetWindowInfo();
     }
 
-    private void CancelCapture()
+    private void CancelCapture(string reason)
     {
         if (_closing)
         {
             return;
         }
 
+        _cancelReason = reason;
         _closing = true;
         _pendingResult = null;
         Close();
