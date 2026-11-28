@@ -505,7 +505,6 @@ internal sealed class TaskSettingsPageBuilder
         BoundValue<bool> multiRegion = new(options.MultiRegionMode, value => options.MultiRegionMode = value);
         CheckBox quickCapture = Check(Strings.TaskSettingsWindow_QuickCapture, () => options.QuickCapture, value => options.QuickCapture = value);
         BindEnabled(quickCapture, multiRegion, invert: true);
-        CheckBox holdHotkeyToSelect = Check(Strings.TaskSettingsWindow_HoldHotkeyToSelect, () => options.HoldHotkeyToSelect, value => options.HoldHotkeyToSelect = value);
 
         BoundValue<bool> customInfo = new(options.UseCustomInfoText, value => options.UseCustomInfoText = value);
         TextBox customInfoText = PixelInfoText(new(options.CustomInfoText,
@@ -530,7 +529,6 @@ internal sealed class TaskSettingsPageBuilder
         return Page("capture-region", Strings.TaskSettingsWindow_RegionCapture, AppIcons.Crop,
             EnabledCard(_captureOverride, Strings.TaskSettingsWindow_Selection,
                 quickCapture,
-                holdHotkeyToSelect,
                 Check(Strings.TaskSettingsWindow_MultiRegionMode, multiRegion),
                 Check(Strings.TaskSettingsWindow_DetectWindowRegions, detectWindows), detectControls,
                 Check(Strings.TaskSettingsWindow_RestrictCaptureAndCursorToTheActiveMonitor, () => options.ActiveMonitorMode, value => options.ActiveMonitorMode = value),

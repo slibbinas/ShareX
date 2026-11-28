@@ -44,7 +44,6 @@ namespace ShareX.ScreenCaptureLib
         public const int ToolbarButtonSizeMaximum = 96;
 
         public bool QuickCapture = true;
-        public bool HoldHotkeyToSelect = false;
         public bool MultiRegionMode = false;
         public bool DetectWindows = true;
         public bool DetectControls = true;

@@ -3125,11 +3125,6 @@ namespace ShareX.Localization {
                 return ResourceManager.GetString("TaskSettingsWindow_QuickCapture", resourceCulture);
             }
         }
-        public static string TaskSettingsWindow_HoldHotkeyToSelect {
-            get {
-                return ResourceManager.GetString("TaskSettingsWindow_HoldHotkeyToSelect", resourceCulture);
-            }
-        }
         public static string TaskSettingsWindow_DetectWindowRegions {
             get {
                 return ResourceManager.GetString("TaskSettingsWindow_DetectWindowRegions", resourceCulture);
