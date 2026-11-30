@@ -53,6 +53,12 @@ namespace ShareX
 
         protected async Task<TaskMetadata> ExecuteRegionCaptureAvaloniaAsync(TaskSettings taskSettings)
         {
+            using IDisposable claim = RegionCaptureIntegration.TryBeginCapture();
+            if (claim == null)
+            {
+                return null;
+            }
+
             Screenshot screenshot = TaskHelpers.GetScreenshot(taskSettings);
             screenshot.CaptureCursor = false;
 
@@ -96,6 +102,7 @@ namespace ShareX
             };
 
             AvaloniaRegionCaptureResult result = await RegionCaptureIntegration.CaptureAsync(request);
+            claim.Dispose();
             if (result == null)
             {
                 return null;

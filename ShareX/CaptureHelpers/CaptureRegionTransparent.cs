@@ -25,6 +25,7 @@
 
 using ShareX.HelpersLib;
 using ShareX.ScreenCaptureLib.Presentation.RegionCapture;
+using System;
 using System.Drawing;
 using System.Threading.Tasks;
 
@@ -46,12 +47,19 @@ namespace ShareX
 
         protected override async Task<TaskMetadata> ExecuteAsync(TaskSettings taskSettings)
         {
+            using IDisposable claim = RegionCaptureIntegration.TryBeginCapture();
+            if (claim == null)
+            {
+                return null;
+            }
+
             bool activeMonitorMode = taskSettings.CaptureSettings.RegionCaptureOptions.ActiveMonitorMode;
             Rectangle screenBounds = activeMonitorMode
                 ? CaptureHelpers.GetActiveScreenBounds()
                 : CaptureHelpers.GetScreenBounds();
 
             Rectangle? selection = await RegionCaptureIntegration.SelectTransparentRegionAsync(screenBounds, activeMonitorMode);
+            claim.Dispose();
 
             if (selection is not Rectangle rect)
             {

@@ -29,6 +29,7 @@ using ShareX.HelpersLib;
 using ShareX.ImageEditor.Integration;
 using ShareX.ScreenCaptureLib.Presentation.RegionCapture;
 using SkiaSharp;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Threading.Tasks;
@@ -128,6 +129,12 @@ public static class RegionCaptureTasks
 
     private static async Task<AvaloniaRegionCaptureResult?> CaptureAsync(RegionCaptureOptions? options)
     {
+        using IDisposable? claim = RegionCaptureIntegration.TryBeginCapture();
+        if (claim == null)
+        {
+            return null;
+        }
+
         options ??= new RegionCaptureOptions();
 
         Screenshot screenshot = new Screenshot

@@ -25,6 +25,9 @@
 
 #nullable enable
 
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Threading;
 using ShareX.AvaloniaUI.Integration;
 using ShareX.HelpersLib;
@@ -33,6 +36,8 @@ using SkiaSharp;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace ShareX.ScreenCaptureLib.Presentation.RegionCapture;
@@ -50,6 +55,44 @@ public static class RegionCaptureIntegration
     {
         LastRegionRectangle = bounds;
         LastRegionRectangles = regions;
+    }
+
+    private static int _captureActive;
+
+    /// <summary>
+    /// Claims the only region capture, or brings the open one to the front and returns null. Call before taking the
+    /// screenshot, so it cannot contain the open window, and dispose the claim when the region window has closed.
+    /// </summary>
+    public static IDisposable? TryBeginCapture()
+    {
+        if (Interlocked.CompareExchange(ref _captureActive, 1, 0) == 0)
+        {
+            return new CaptureClaim();
+        }
+
+        DebugHelper.WriteLine("Region capture ignored: another one is already open.");
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+            {
+                Window? window = desktop.Windows.FirstOrDefault(x => x.IsVisible && x is (RegionCaptureWindow or RegionCaptureTransparentWindow));
+                window?.Activate();
+            }
+        });
+        return null;
+    }
+
+    private sealed class CaptureClaim : IDisposable
+    {
+        private int _disposed;
+
+        public void Dispose()
+        {
+            if (Interlocked.Exchange(ref _disposed, 1) == 0)
+            {
+                Volatile.Write(ref _captureActive, 0);
+            }
+        }
     }
 
     public static Task<AvaloniaRegionCaptureResult?> CaptureAsync(AvaloniaRegionCaptureRequest request)
