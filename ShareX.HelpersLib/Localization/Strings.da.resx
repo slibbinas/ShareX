@@ -1119,6 +1119,9 @@ Vil du stadig køre den?</value>
   <data name="RegionCaptureAction_SwapToolType" xml:space="preserve">
     <value>Skift værktøjstype</value>
   </data>
+  <data name="RegionCaptureMagnifierScrollAction_None" xml:space="preserve">
+    <value>Gør intet</value>
+  </data>
   <data name="RegionCaptureMagnifierScrollAction_Resize" xml:space="preserve">
     <value>Tilpas størrelsen på forstørrelsesglasset</value>
   </data>

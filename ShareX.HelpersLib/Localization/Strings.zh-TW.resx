@@ -1119,6 +1119,9 @@
   <data name="RegionCaptureAction_SwapToolType" xml:space="preserve">
     <value>互換工具類型</value>
   </data>
+  <data name="RegionCaptureMagnifierScrollAction_None" xml:space="preserve">
+    <value>什麼都不做</value>
+  </data>
   <data name="RegionCaptureMagnifierScrollAction_Resize" xml:space="preserve">
     <value>調整放大鏡大小</value>
   </data>

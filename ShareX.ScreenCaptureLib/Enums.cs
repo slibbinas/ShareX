@@ -225,7 +225,8 @@ namespace ShareX.ScreenCaptureLib
     public enum RegionCaptureMagnifierScrollAction // Localized
     {
         Resize,
-        Zoom
+        Zoom,
+        None
     }
 
     public enum ScreenRecordState

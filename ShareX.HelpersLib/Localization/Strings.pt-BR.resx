@@ -1119,6 +1119,9 @@ Mesmo assim, deseja executá-lo?</value>
   <data name="RegionCaptureAction_SwapToolType" xml:space="preserve">
     <value>Trocar tipo de ferramenta</value>
   </data>
+  <data name="RegionCaptureMagnifierScrollAction_None" xml:space="preserve">
+    <value>Fazer nada</value>
+  </data>
   <data name="RegionCaptureMagnifierScrollAction_Resize" xml:space="preserve">
     <value>Redimensionar a lupa</value>
   </data>

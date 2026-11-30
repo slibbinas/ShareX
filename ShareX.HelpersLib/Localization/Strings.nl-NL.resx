@@ -1119,6 +1119,9 @@ Wilt u het toch uitvoeren?</value>
   <data name="RegionCaptureAction_SwapToolType" xml:space="preserve">
     <value>Gereedschapstype wisselen</value>
   </data>
+  <data name="RegionCaptureMagnifierScrollAction_None" xml:space="preserve">
+    <value>Niets doen</value>
+  </data>
   <data name="RegionCaptureMagnifierScrollAction_Resize" xml:space="preserve">
     <value>Grootte vergrootglas wijzigen</value>
   </data>

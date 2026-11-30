@@ -1119,6 +1119,9 @@
   <data name="RegionCaptureAction_SwapToolType" xml:space="preserve">
     <value>تبديل نوع الأدلة</value>
   </data>
+  <data name="RegionCaptureMagnifierScrollAction_None" xml:space="preserve">
+    <value>تجاهل</value>
+  </data>
   <data name="RegionCaptureMagnifierScrollAction_Resize" xml:space="preserve">
     <value>تغيير حجم المكبر</value>
   </data>

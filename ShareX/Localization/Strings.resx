@@ -2769,7 +2769,7 @@ Do you want to abort the active screen recording?</value>
     <value>Mouse wheel:</value>
   </data>
   <data name="TaskSettingsWindow_MouseWheelTooltip" xml:space="preserve">
-    <value>What scrolling does to the magnifier. Hold Ctrl while scrolling to do the other one.</value>
+    <value>What scrolling does to the magnifier. Unless it does nothing, hold Ctrl while scrolling to do the other one.</value>
   </data>
   <data name="TaskSettingsWindow_MoveDown" xml:space="preserve">
     <value>Move down</value>

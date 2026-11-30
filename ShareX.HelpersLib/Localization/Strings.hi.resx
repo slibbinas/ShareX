@@ -1119,6 +1119,9 @@
   <data name="RegionCaptureAction_SwapToolType" xml:space="preserve">
     <value>टूल प्रकार बदलें</value>
   </data>
+  <data name="RegionCaptureMagnifierScrollAction_None" xml:space="preserve">
+    <value>कुछ न करें</value>
+  </data>
   <data name="RegionCaptureMagnifierScrollAction_Resize" xml:space="preserve">
     <value>आवर्धक का आकार बदलें</value>
   </data>

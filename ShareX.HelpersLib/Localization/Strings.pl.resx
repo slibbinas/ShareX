@@ -1119,6 +1119,9 @@ Czy mimo to chcesz go uruchomić?</value>
   <data name="RegionCaptureAction_SwapToolType" xml:space="preserve">
     <value>Zmiana typu narzędzia</value>
   </data>
+  <data name="RegionCaptureMagnifierScrollAction_None" xml:space="preserve">
+    <value>Nie rób nic</value>
+  </data>
   <data name="RegionCaptureMagnifierScrollAction_Resize" xml:space="preserve">
     <value>Zmiana rozmiaru lupy</value>
   </data>

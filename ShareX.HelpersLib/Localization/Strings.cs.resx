@@ -1119,6 +1119,9 @@ Chcete jej přesto spustit?</value>
   <data name="RegionCaptureAction_SwapToolType" xml:space="preserve">
     <value>Vyměnit typ nástroje</value>
   </data>
+  <data name="RegionCaptureMagnifierScrollAction_None" xml:space="preserve">
+    <value>Nedělat nic</value>
+  </data>
   <data name="RegionCaptureMagnifierScrollAction_Resize" xml:space="preserve">
     <value>Změnit velikost lupy</value>
   </data>

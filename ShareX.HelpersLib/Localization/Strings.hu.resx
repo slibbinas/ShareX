@@ -1119,6 +1119,9 @@ Ennek ellenére szeretné futtatni?</value>
   <data name="RegionCaptureAction_SwapToolType" xml:space="preserve">
     <value>Eszköztípus cseréje</value>
   </data>
+  <data name="RegionCaptureMagnifierScrollAction_None" xml:space="preserve">
+    <value>Ne tegyen semmit</value>
+  </data>
   <data name="RegionCaptureMagnifierScrollAction_Resize" xml:space="preserve">
     <value>Nagyító átméretezése</value>
   </data>

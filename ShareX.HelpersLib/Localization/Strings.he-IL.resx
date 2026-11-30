@@ -1119,6 +1119,9 @@
   <data name="RegionCaptureAction_SwapToolType" xml:space="preserve">
     <value>החלף סוג כלי</value>
   </data>
+  <data name="RegionCaptureMagnifierScrollAction_None" xml:space="preserve">
+    <value>אל תעשה דבר</value>
+  </data>
   <data name="RegionCaptureMagnifierScrollAction_Resize" xml:space="preserve">
     <value>שינוי גודל זכוכית המגדלת</value>
   </data>

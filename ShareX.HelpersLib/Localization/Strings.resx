@@ -1119,6 +1119,9 @@ Do you still want to run it?</value>
   <data name="RegionCaptureAction_SwapToolType" xml:space="preserve">
     <value>Swap tool type</value>
   </data>
+  <data name="RegionCaptureMagnifierScrollAction_None" xml:space="preserve">
+    <value>Do nothing</value>
+  </data>
   <data name="RegionCaptureMagnifierScrollAction_Resize" xml:space="preserve">
     <value>Resize magnifier</value>
   </data>

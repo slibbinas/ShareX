@@ -1119,6 +1119,9 @@ Vill du ändå köra det?</value>
   <data name="RegionCaptureAction_SwapToolType" xml:space="preserve">
     <value>Byt verktygstyp</value>
   </data>
+  <data name="RegionCaptureMagnifierScrollAction_None" xml:space="preserve">
+    <value>Gör ingenting</value>
+  </data>
   <data name="RegionCaptureMagnifierScrollAction_Resize" xml:space="preserve">
     <value>Ändra storlek på förstoringsglaset</value>
   </data>

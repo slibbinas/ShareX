@@ -1119,6 +1119,9 @@ Bạn vẫn muốn chạy tệp này chứ?</value>
   <data name="RegionCaptureAction_SwapToolType" xml:space="preserve">
     <value>Hoán đổi kiểu công cụ</value>
   </data>
+  <data name="RegionCaptureMagnifierScrollAction_None" xml:space="preserve">
+    <value>Không làm gì</value>
+  </data>
   <data name="RegionCaptureMagnifierScrollAction_Resize" xml:space="preserve">
     <value>Đổi kích thước kính lúp</value>
   </data>

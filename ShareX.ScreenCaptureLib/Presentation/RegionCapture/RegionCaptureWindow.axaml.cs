@@ -1037,7 +1037,7 @@ public partial class RegionCaptureWindow : Window
         bool scrollUp = direction > 0;
 
         // A magnifier turned off in task settings stays off.
-        if (!options.ShowMagnifier)
+        if (!options.ShowMagnifier || options.MagnifierScrollAction == RegionCaptureMagnifierScrollAction.None)
         {
             return;
         }

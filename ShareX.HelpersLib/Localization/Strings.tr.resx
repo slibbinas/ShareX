@@ -1119,6 +1119,9 @@ Yine de çalıştırmak istiyor musunuz?</value>
   <data name="RegionCaptureAction_SwapToolType" xml:space="preserve">
     <value>Araç tipini değiştir</value>
   </data>
+  <data name="RegionCaptureMagnifierScrollAction_None" xml:space="preserve">
+    <value>Hiçbir şey yapma</value>
+  </data>
   <data name="RegionCaptureMagnifierScrollAction_Resize" xml:space="preserve">
     <value>Büyüteci yeniden boyutlandır</value>
   </data>
